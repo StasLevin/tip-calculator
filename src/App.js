@@ -1,127 +1,90 @@
-import "./App.css";
+import "./styles.css";
 import { useState } from "react";
 
-const satisfactionLevels = [
-  { label: "Dissatisfied (0%)", value: 0 },
-  { label: "It was okay (5%)", value: 5 },
-  { label: "It was good (10%)", value: 10 },
-  { label: "Absolutely fantastic (20%)", value: 20 },
-];
-
 export default function App() {
-  const [bill, setBill] = useState("");
-  const [tip, setTip] = useState(0);
-  const [friendTip, setFriendTip] = useState(0);
-  const [satLevel, setSatLevel] = useState(0);
-
   return (
     <div className="App">
-      <Row>
-        <span>How much was the bill?</span>
-        <span>
-          <input
-            type="number"
-            value={bill}
-            onChange={(e) => {
-              setBill(e.target.value);
-              console.log(e.target.value);
-            }}
-          />
-        </span>
-      </Row>
-      <Row>
-        <span>How did you like the service?</span>
-        <span>
-          <Dropdown
-            options={satisfactionLevels}
-            sLevel={satLevel}
-            onChange={(value) => {
-              console.log("value :" + Number(value));
-              value === 0 ? setTip(0) : setTip(bill * (value / 100));
-              console.log("tip :" + Number(tip));
-              console.log("bill :" + Number(bill));
-            }}
-          />
-        </span>
-      </Row>
-      <Row>
-        <span>How did your friend like the service?</span>
-        <span>
-          <Dropdown
-            options={satisfactionLevels}
-            sLevel={satLevel}
-            onChange={(value) => {
-              value === 0
-                ? setFriendTip(0)
-                : setFriendTip(bill * (value / 100));
-              console.log(friendTip);
-            }}
-          />
-        </span>
-      </Row>
-      <SummaryRow>
-        {bill !== ""
-          ? `You pay $${Number(bill)} ($${Number(bill)} + $${Number(
-              tip + friendTip
-            )} tip) = $${Number(bill) + Number(tip + friendTip)}`
-          : null}
-      </SummaryRow>
-      <Button
-        onClick={() => {
-          setBill("");
-          setTip(0);
-          setFriendTip(0);
-          setSatLevel(0);
-        }}
-      >
-        Reset
-      </Button>
+      <TipCalculator />
     </div>
   );
 }
 
-function Row({ children }) {
-  return <div className="row">{children}</div>;
-}
+function TipCalculator() {
+  const [bill, setBill] = useState(0);
+  const [percentage1, setPercentage1] = useState(0);
+  const [percentage2, setPercentage2] = useState(0);
+  const tip = (bill * (percentage1 + percentage2)) / 2 / 100;
 
-function Button({ children, onClick }) {
   function handleReset() {
-    onClick();
+    setBill(0);
+    setPercentage1(0);
+    setPercentage2(0);
   }
-  return <button onClick={handleReset}>{children}</button>;
-}
 
-function Dropdown({ options, sLevel, onChange }) {
-  const handleChange = (value) => {
-    console.log(value);
-    onChange(value);
-  };
   return (
-    <select
-      className="dropdown"
-      onChange={(e) => {
-        e.preventDefault();
-        handleChange(e.target.value);
-      }}
-    >
-      {sLevel}
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+    <div className="container">
+      <BillInput bill={bill} onSetBill={setBill} />
+      <ServicePercentage percentage={percentage1} onSelect={setPercentage1}>
+        How did you like the service?
+      </ServicePercentage>
+      <ServicePercentage percentage={percentage2} onSelect={setPercentage2}>
+        How did your friend like the service?
+      </ServicePercentage>
+      {bill > 0 && (
+        <>
+          <Output bill={bill} tip={tip} />
+          <Reset onReset={handleReset} />
+        </>
+      )}
+    </div>
   );
 }
 
-function SummaryRow({ children }) {
+function BillInput({ bill, onSetBill }) {
   return (
-    <div className="summary-row">
-      <br />
-      <br />
-      <span>
-        <strong>{children}</strong>
-      </span>
+    <div>
+      <label>How much was the bill?</label>
+      <input
+        type="text"
+        placeholder="Bill amount"
+        value={bill}
+        onChange={(e) => onSetBill(Number(e.target.value))}
+      />
+    </div>
+  );
+}
+
+function ServicePercentage({ children, percentage, onSelect }) {
+  return (
+    <div>
+      <label>{children}</label>
+      <select
+        value={percentage}
+        onChange={(e) => onSelect(Number(e.target.value))}
+      >
+        <option value="0">Dissatisfied (0%)</option>
+        <option value="5">It was okay (5%)</option>
+        <option value="10">It was good (10%)</option>
+        <option value="20">Absolutely amazing! (20%)</option>
+      </select>
+    </div>
+  );
+}
+
+function Output({ bill, tip }) {
+  return (
+    <div>
+      <h3>
+        You pay ${bill + tip} (${bill} + ${tip})
+      </h3>
+    </div>
+  );
+}
+
+function Reset({ onReset }) {
+  return (
+    <div>
+      <button onClick={onReset}>Reset</button>
     </div>
   );
 }
